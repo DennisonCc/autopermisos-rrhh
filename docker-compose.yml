@@ -18,10 +18,11 @@ services:
   app:
     build: .
     environment:
+      SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://db:5432/autopermisos
-      DB_USERNAME: autopermisos
+      DB_USER: autopermisos
       DB_PASSWORD: autopermisos
-      DDL_AUTO: update
+      TZ: America/Guayaquil
     ports:
       - "8080:8080"
     depends_on:
