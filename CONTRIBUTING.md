@@ -14,7 +14,7 @@ Gracias por tu interés en contribuir a Autopermisos RRHH.
 3. Verifica que el proyecto compile y pase las pruebas:
 
    ```bash
-   mvn verify
+   ./mvnw verify
    ```
 
 4. Envía un Pull Request describiendo el cambio y su motivación.
