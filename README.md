@@ -85,10 +85,38 @@ Las pruebas usan el perfil `test` y H2 en memoria; no necesitan PostgreSQL ni Do
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/v1/health` | Estado del servicio |
+| GET | `/api/v1/permisos` | Lista los permisos registrados |
+| GET | `/api/v1/permisos/{id}` | Consulta un permiso |
+| POST | `/api/v1/permisos` | Crea un permiso en estado `BORRADOR` |
+| PUT | `/api/v1/permisos/{id}` | Actualiza un permiso en estado `BORRADOR` |
+| PATCH | `/api/v1/permisos/{id}/cancelar` | Cancela un permiso no emitido |
 | GET | `/actuator/health` | Health check de Spring |
 | GET | `/swagger-ui.html` | Documentación interactiva de la API |
 
-Los endpoints del módulo de permisos se documentan en Swagger a medida que se implementan.
+Ejemplo de creación:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/permisos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trabajadorIdExterno": "T-00123",
+    "nombreTrabajador": "Ana María Pérez",
+    "empresaActualCodigo": "EMP-02",
+    "areaActualCodigo": "AREA-OPE",
+    "fechaIngreso": "2019-03-15",
+    "areaProcedenciaCodigo": "AREA-ADM"
+  }'
+```
+
+### Reglas de negocio
+
+- Todo permiso nuevo se crea en estado `BORRADOR`.
+- Solo se puede modificar un permiso en `BORRADOR`; otro estado responde `409 Conflict`.
+- Un permiso `EMITIDO` es inmutable y no se puede cancelar.
+- La cancelación solo se permite desde `BORRADOR` o `EN_REVISION`.
+- Las validaciones de entrada responden `400 Bad Request`; un identificador inexistente responde `404 Not Found`.
+
+El perfil `dev` carga tres permisos de ejemplo para probar la API sin PostgreSQL.
 
 ## Estructura del repositorio
 

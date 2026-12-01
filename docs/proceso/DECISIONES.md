@@ -57,10 +57,10 @@ Los tres integrantes programan y revisan. El líder de una parte no aprueba su p
 
 - [x] Hoja de decisiones completada.
 - [x] Entornos documentados sin valores de credenciales.
-- [ ] Proyecto compila con `./mvnw clean verify` desde un clon limpio.
-- [ ] Swagger UI muestra los endpoints del módulo.
-- [ ] Perfiles `dev`, `test` y `prod` configurados.
-- [ ] CRUD con validaciones, regla de negocio y manejo de errores.
-- [ ] Datos de ejemplo en perfil `dev`.
-- [ ] Pruebas de 201, 400, 404 y 409.
+- [x] Proyecto compila con `./mvnw clean verify` desde un clon limpio.
+- [x] Swagger UI muestra los endpoints del módulo.
+- [x] Perfiles `dev`, `test` y `prod` configurados.
+- [x] CRUD con validaciones, regla de negocio y manejo de errores.
+- [x] Datos de ejemplo en perfil `dev`.
+- [x] Pruebas de 201, 400, 404 y 409.
 - [ ] Al menos tres PR revisados y commits de los tres integrantes.
