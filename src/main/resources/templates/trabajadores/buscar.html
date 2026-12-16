@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Buscar trabajador - Autopermisos RRHH')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: barra}"></div>
+<div class="contenedor">
+    <div class="tarjeta">
+        <h1>Buscar trabajador</h1>
+        <p class="descripcion">Busque por nombre, identificación o identificador externo para iniciar la emisión de un permiso.</p>
+
+        <form th:action="@{/trabajadores}" method="get">
+            <div class="fila">
+                <div class="crece">
+                    <label for="q">Criterio de búsqueda</label>
+                    <input type="text" id="q" name="q" th:value="${q}" placeholder="Ejemplo: Ana, 0102030405 o T-00123"/>
+                </div>
+                <div>
+                    <button type="submit" class="boton">Buscar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="alerta alerta-info" th:if="${mensaje}" th:text="${mensaje}"></div>
+
+    <div class="tarjeta" th:if="${!#lists.isEmpty(resultados)}">
+        <h2>Resultados</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID externo</th>
+                <th>Identificación</th>
+                <th>Nombre</th>
+                <th>Empresa</th>
+                <th>Área</th>
+                <th>Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${resultados}">
+                <td th:text="${t.trabajadorIdExterno}">T-001</td>
+                <td th:text="${t.identificacion}">0102030405</td>
+                <td th:text="${t.nombreCompleto}">Nombre</td>
+                <td th:text="${t.empresaActualNombre}">Empresa</td>
+                <td th:text="${t.areaActualNombre}">Área</td>
+                <td><a class="boton" th:href="@{/trabajadores/{id}(id=${t.trabajadorIdExterno})}">Ver ficha</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

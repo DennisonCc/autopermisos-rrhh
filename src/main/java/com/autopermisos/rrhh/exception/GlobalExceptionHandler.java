@@ -60,6 +60,14 @@ public class GlobalExceptionHandler {
         return construir(HttpStatus.CONFLICT, excepcion.getMessage(), peticion, Map.of());
     }
 
+    @ExceptionHandler(ValidacionNegocioException.class)
+    public ResponseEntity<ErrorResponse> manejarValidacionNegocio(
+            ValidacionNegocioException excepcion,
+            HttpServletRequest peticion) {
+
+        return construir(HttpStatus.UNPROCESSABLE_ENTITY, excepcion.getMessage(), peticion, Map.of());
+    }
+
     private ResponseEntity<ErrorResponse> construir(
             HttpStatus estado,
             String mensaje,

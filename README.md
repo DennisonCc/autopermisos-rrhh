@@ -28,14 +28,23 @@ cd autopermisos-rrhh
 ./mvnw spring-boot:run
 ```
 
+En Windows PowerShell puede usar `.\mvnw.cmd` en lugar de `./mvnw`.
+
 En el perfil `dev` la aplicación usa H2 en memoria y no requiere PostgreSQL.
 
-- Aplicación: <http://localhost:8080>
+- Aplicación web: <http://localhost:8080>
 - Swagger UI: <http://localhost:8080/swagger-ui.html>
 - Consola H2: <http://localhost:8080/h2-console>
 - Health: <http://localhost:8080/actuator/health>
 
 Para la consola H2 use la URL JDBC `jdbc:h2:mem:autopermisos`, usuario `sa` y contraseña vacía.
+
+### Usuarios de demostración
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `analista` | `analista123` | `ANALISTA_RRHH` |
+| `responsable` | `responsable123` | `RESPONSABLE_RRHH` |
 
 ## Perfiles
 
@@ -80,32 +89,40 @@ Esto levanta PostgreSQL y la aplicación con el perfil `prod`. Flyway crea el es
 
 Las pruebas usan el perfil `test` y H2 en memoria; no necesitan PostgreSQL ni Docker.
 
+## Flujo funcional (prototipo)
+
+1. Iniciar sesión con un usuario de RRHH.
+2. Buscar un trabajador por nombre, identificación o identificador externo.
+3. Revisar la ficha consolidada (empresa, área, antigüedad y área de procedencia).
+4. Preparar los formatos: el sistema valida los datos y aplica la regla configurada.
+5. Revisar los tres formatos autocompletados.
+6. Confirmar la emisión: se registra la fecha/hora y el usuario emisor.
+7. Descargar el PDF generado.
+
 ## Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/v1/health` | Estado del servicio |
+| GET | `/api/v1/trabajadores?q=` | Busca trabajadores |
+| GET | `/api/v1/trabajadores/{idExterno}` | Consulta la ficha del trabajador |
 | GET | `/api/v1/permisos` | Lista los permisos registrados |
 | GET | `/api/v1/permisos/{id}` | Consulta un permiso |
 | POST | `/api/v1/permisos` | Crea un permiso en estado `BORRADOR` |
+| POST | `/api/v1/permisos/preparar` | Prepara un permiso desde un trabajador (aplica regla y genera 3 formatos) |
+| POST | `/api/v1/permisos/{id}/confirmacion` | Confirma la emisión de un permiso en revisión |
 | PUT | `/api/v1/permisos/{id}` | Actualiza un permiso en estado `BORRADOR` |
 | PATCH | `/api/v1/permisos/{id}/cancelar` | Cancela un permiso no emitido |
+| GET | `/api/v1/permisos/{id}/pdf` | Genera el PDF de un permiso emitido |
 | GET | `/actuator/health` | Health check de Spring |
 | GET | `/swagger-ui.html` | Documentación interactiva de la API |
 
-Ejemplo de creación:
+Ejemplo de preparación desde un trabajador:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/permisos \
+curl -u analista:analista123 -X POST http://localhost:8080/api/v1/permisos/preparar \
   -H "Content-Type: application/json" \
-  -d '{
-    "trabajadorIdExterno": "T-00123",
-    "nombreTrabajador": "Ana María Pérez",
-    "empresaActualCodigo": "EMP-02",
-    "areaActualCodigo": "AREA-OPE",
-    "fechaIngreso": "2019-03-15",
-    "areaProcedenciaCodigo": "AREA-ADM"
-  }'
+  -d '{"trabajadorIdExterno": "T-00123"}'
 ```
 
 ### Reglas de negocio
@@ -115,8 +132,10 @@ curl -X POST http://localhost:8080/api/v1/permisos \
 - Un permiso `EMITIDO` es inmutable y no se puede cancelar.
 - La cancelación solo se permite desde `BORRADOR` o `EN_REVISION`.
 - Las validaciones de entrada responden `400 Bad Request`; un identificador inexistente responde `404 Not Found`.
+- Si falta el área de procedencia, el sistema bloquea la preparación y muestra un mensaje de validación.
+- La asignación de formatos se realiza por regla (empresa actual, área de procedencia y antigüedad).
 
-El perfil `dev` carga tres permisos de ejemplo para probar la API sin PostgreSQL.
+El perfil `dev` carga trabajadores, formatos y reglas de ejemplo para probar el flujo completo sin PostgreSQL.
 
 ## Estructura del repositorio
 

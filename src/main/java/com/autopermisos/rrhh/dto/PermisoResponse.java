@@ -2,6 +2,7 @@ package com.autopermisos.rrhh.dto;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 import com.autopermisos.rrhh.domain.EstadoPermiso;
 import com.autopermisos.rrhh.domain.Permiso;
@@ -17,9 +18,21 @@ public record PermisoResponse(
         EstadoPermiso estado,
         Instant fechaCreacion,
         Instant fechaHoraEmision,
-        Long version) {
+        Long version,
+        String identificacion,
+        String empresaActualNombre,
+        String areaActualNombre,
+        String areaProcedenciaNombre,
+        Integer antiguedadMeses,
+        String reglaCodigo,
+        Integer reglaVersion,
+        String usuarioEmisor,
+        List<PermisoFormatoResponse> formatos) {
 
     public static PermisoResponse desde(Permiso permiso) {
+        List<PermisoFormatoResponse> formatos = permiso.getFormatosOrdenados().stream()
+                .map(PermisoFormatoResponse::desde)
+                .toList();
         return new PermisoResponse(
                 permiso.getId(),
                 permiso.getTrabajadorIdExterno(),
@@ -31,6 +44,15 @@ public record PermisoResponse(
                 permiso.getEstado(),
                 permiso.getFechaCreacion(),
                 permiso.getFechaHoraEmision(),
-                permiso.getVersion());
+                permiso.getVersion(),
+                permiso.getIdentificacion(),
+                permiso.getEmpresaActualNombre(),
+                permiso.getAreaActualNombre(),
+                permiso.getAreaProcedenciaNombre(),
+                permiso.getAntiguedadMeses(),
+                permiso.getReglaCodigo(),
+                permiso.getReglaVersion(),
+                permiso.getUsuarioEmisor(),
+                formatos);
     }
 }

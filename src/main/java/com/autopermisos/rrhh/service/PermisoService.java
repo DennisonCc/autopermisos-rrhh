@@ -1,5 +1,9 @@
 package com.autopermisos.rrhh.service;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
@@ -9,6 +13,10 @@ import org.springframework.util.StringUtils;
 
 import com.autopermisos.rrhh.domain.EstadoPermiso;
 import com.autopermisos.rrhh.domain.Permiso;
+import com.autopermisos.rrhh.domain.PermisoFormato;
+import com.autopermisos.rrhh.domain.ReglaAsignacion;
+import com.autopermisos.rrhh.domain.ReglaFormato;
+import com.autopermisos.rrhh.domain.Trabajador;
 import com.autopermisos.rrhh.dto.PermisoRequest;
 import com.autopermisos.rrhh.dto.PermisoResponse;
 import com.autopermisos.rrhh.exception.RecursoNoEncontradoException;
@@ -18,10 +26,19 @@ import com.autopermisos.rrhh.repository.PermisoRepository;
 @Service
 public class PermisoService {
 
-    private final PermisoRepository permisoRepository;
+    private static final ZoneId ZONA_ECUADOR = ZoneId.of("America/Guayaquil");
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    public PermisoService(PermisoRepository permisoRepository) {
+    private final PermisoRepository permisoRepository;
+    private final TrabajadorService trabajadorService;
+    private final ReglaService reglaService;
+
+    public PermisoService(PermisoRepository permisoRepository,
+                          TrabajadorService trabajadorService,
+                          ReglaService reglaService) {
         this.permisoRepository = permisoRepository;
+        this.trabajadorService = trabajadorService;
+        this.reglaService = reglaService;
     }
 
     @Transactional(readOnly = true)
@@ -35,6 +52,11 @@ public class PermisoService {
     @Transactional(readOnly = true)
     public PermisoResponse obtener(Long id) {
         return PermisoResponse.desde(buscar(id));
+    }
+
+    @Transactional(readOnly = true)
+    public Permiso obtenerEntidad(Long id) {
+        return buscar(id);
     }
 
     @Transactional
@@ -69,6 +91,67 @@ public class PermisoService {
 
         permiso.setEstado(EstadoPermiso.CANCELADO);
         return PermisoResponse.desde(permisoRepository.save(permiso));
+    }
+
+    @Transactional
+    public Permiso prepararDesdeTrabajador(String trabajadorIdExterno, String usuarioCreador) {
+        Trabajador trabajador = trabajadorService.obtenerPorIdExterno(trabajadorIdExterno);
+        LocalDate fechaReferencia = LocalDate.now(ZONA_ECUADOR);
+        ReglaAsignacion regla = reglaService.resolverPara(trabajador, fechaReferencia);
+
+        Permiso permiso = new Permiso();
+        permiso.setTrabajadorIdExterno(trabajador.getTrabajadorIdExterno());
+        permiso.setIdentificacion(trabajador.getIdentificacion());
+        permiso.setNombreTrabajador(trabajador.getNombreCompleto());
+        permiso.setEmpresaActualCodigo(trabajador.getEmpresaActualCodigo());
+        permiso.setEmpresaActualNombre(trabajador.getEmpresaActualNombre());
+        permiso.setAreaActualCodigo(trabajador.getAreaActualCodigo());
+        permiso.setAreaActualNombre(trabajador.getAreaActualNombre());
+        permiso.setFechaIngreso(trabajador.getFechaIngreso());
+        permiso.setAreaProcedenciaCodigo(trabajador.getAreaProcedenciaCodigo());
+        permiso.setAreaProcedenciaNombre(trabajador.getAreaProcedenciaNombre());
+        permiso.setAntiguedadMeses(trabajador.calcularAntiguedadMeses(fechaReferencia));
+        permiso.setReglaCodigo(regla.getCodigo());
+        permiso.setReglaVersion(regla.getVersionRegla());
+        permiso.setUsuarioCreador(usuarioCreador);
+        permiso.setEstado(EstadoPermiso.EN_REVISION);
+
+        String fechaEmisionTexto = fechaReferencia.format(FORMATO_FECHA);
+        permiso.limpiarFormatos();
+        for (ReglaFormato reglaFormato : regla.getFormatosOrdenados()) {
+            PermisoFormato formato = new PermisoFormato();
+            formato.setFormatoCodigo(reglaFormato.getFormato().getCodigo());
+            formato.setFormatoNombre(reglaFormato.getFormato().getNombre());
+            formato.setOrden(reglaFormato.getOrden());
+            formato.setPlantillaVersion(reglaFormato.getFormato().getVersionPlantilla());
+            formato.setNombreTrabajador(trabajador.getNombreCompleto());
+            formato.setAreaActual(trabajador.getAreaActualNombre());
+            formato.setFechaEmisionTexto(fechaEmisionTexto);
+            permiso.agregarFormato(formato);
+        }
+
+        return permisoRepository.save(permiso);
+    }
+
+    @Transactional
+    public Permiso confirmar(Long id, String usuarioEmisor) {
+        Permiso permiso = buscar(id);
+        if (permiso.getEstado() == EstadoPermiso.EMITIDO) {
+            return permiso;
+        }
+        if (!permiso.esConfirmable()) {
+            throw new ReglaNegocioException(
+                    "Solo se puede confirmar un permiso en estado EN_REVISION; estado actual: "
+                            + permiso.getEstado());
+        }
+        permiso.setEstado(EstadoPermiso.EMITIDO);
+        permiso.setUsuarioEmisor(usuarioEmisor);
+        permiso.setFechaHoraEmision(Instant.now());
+        String fechaEmisionTexto = LocalDate.now(ZONA_ECUADOR).format(FORMATO_FECHA);
+        for (PermisoFormato formato : permiso.getFormatos()) {
+            formato.setFechaEmisionTexto(fechaEmisionTexto);
+        }
+        return permisoRepository.save(permiso);
     }
 
     private Permiso buscar(Long id) {

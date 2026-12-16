@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Permiso laboral</title>
+    <style>
+        @page { size: A4; margin: 20mm; }
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #222; margin: 0; }
+        h1 { font-size: 18px; margin: 0 0 4px 0; }
+        .subtitulo { color: #555; margin-bottom: 18px; }
+        .meta { margin-bottom: 18px; padding: 10px; border: 1px solid #ccc; background: #f7f7f7; }
+        .meta p { margin: 3px 0; }
+        .formato { border: 1px solid #333; padding: 14px; margin-bottom: 18px; page-break-inside: avoid; }
+        .formato h2 { font-size: 14px; margin: 0 0 10px 0; border-bottom: 1px solid #999; padding-bottom: 6px; }
+        .campo { margin: 6px 0; }
+        .etiqueta { font-weight: bold; display: inline-block; width: 180px; }
+        .pie { margin-top: 30px; font-size: 10px; color: #666; }
+        .firma { margin-top: 28px; }
+        .linea-firma { margin-top: 40px; border-top: 1px solid #333; width: 260px; padding-top: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Sistema de Autopermisos RRHH</h1>
+    <div class="subtitulo">Formato de permiso laboral emitido</div>
+
+    <div class="meta">
+        <p><span class="etiqueta">Permiso N.º:</span> <span th:text="${permiso.id}">1</span></p>
+        <p><span class="etiqueta">Trabajador:</span> <span th:text="${permiso.nombreTrabajador}">Nombre</span></p>
+        <p><span class="etiqueta">Identificación:</span> <span th:text="${permiso.identificacion}">0000000000</span></p>
+        <p><span class="etiqueta">Empresa actual:</span> <span th:text="${permiso.empresaActualNombre != null ? permiso.empresaActualNombre : permiso.empresaActualCodigo}">Empresa</span></p>
+        <p><span class="etiqueta">Área actual:</span> <span th:text="${permiso.areaActualNombre != null ? permiso.areaActualNombre : permiso.areaActualCodigo}">Área</span></p>
+        <p><span class="etiqueta">Área de procedencia:</span> <span th:text="${permiso.areaProcedenciaNombre != null ? permiso.areaProcedenciaNombre : permiso.areaProcedenciaCodigo}">Procedencia</span></p>
+        <p><span class="etiqueta">Fecha de ingreso:</span> <span th:text="${permiso.fechaIngreso}">2020-01-01</span></p>
+        <p><span class="etiqueta">Antigüedad (meses):</span> <span th:text="${permiso.antiguedadMeses}">0</span></p>
+        <p><span class="etiqueta">Regla aplicada:</span> <span th:text="${permiso.reglaCodigo + ' v' + permiso.reglaVersion}">R-001 v1</span></p>
+        <p><span class="etiqueta">Fecha/hora de emisión:</span> <span th:text="${permiso.fechaHoraEmision}">2026-01-01T00:00:00Z</span></p>
+        <p><span class="etiqueta">Emitido por:</span> <span th:text="${permiso.usuarioEmisor}">usuario</span></p>
+    </div>
+
+    <div class="formato" th:each="formato : ${formatos}">
+        <h2 th:text="${'Formato ' + formato.orden + ': ' + formato.formatoNombre}">Formato</h2>
+        <div class="campo"><span class="etiqueta">Código de formato:</span> <span th:text="${formato.formatoCodigo}">F-01</span></div>
+        <div class="campo"><span class="etiqueta">Nombre del trabajador:</span> <span th:text="${formato.nombreTrabajador}">Nombre</span></div>
+        <div class="campo"><span class="etiqueta">Área actual:</span> <span th:text="${formato.areaActual}">Área</span></div>
+        <div class="campo"><span class="etiqueta">Fecha de emisión:</span> <span th:text="${formato.fechaEmisionTexto}">01/01/2026</span></div>
+        <div class="firma">
+            <div class="linea-firma">Firma del trabajador</div>
+        </div>
+    </div>
+
+    <div class="pie">
+        Documento generado por el Sistema de Autopermisos RRHH. Los datos corresponden a la fotografía registrada al momento de la emisión.
+    </div>
+</body>
+</html>

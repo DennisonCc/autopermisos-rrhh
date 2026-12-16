@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${titulo}">Autopermisos RRHH</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:fragment="barra">
+    <div class="barra">
+        <div>
+            <span class="marca">Autopermisos RRHH</span>
+            <span style="margin-left:20px;">
+                <a th:href="@{/trabajadores}">Buscar trabajador</a>
+            </span>
+        </div>
+        <div class="usuario">
+            <span sec:authorize="isAuthenticated()">Usuario: <strong sec:authentication="name">usuario</strong></span>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline; margin-left:12px;">
+                <button type="submit" class="boton boton-secundario" style="padding:6px 10px;">Salir</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
