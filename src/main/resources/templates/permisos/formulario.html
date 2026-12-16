@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Borrador de permiso')}"></head><body>
+<header th:replace="~{fragments/layout :: header}"></header><main class="container narrow">
+<nav class="breadcrumb"><a th:href="@{/permisos}">Permisos</a><span>/</span> Borrador</nav><div class="page-heading"><div><p class="eyebrow">DATOS DE LA SOLICITUD</p><h1 th:text="${id != null} ? 'Editar borrador' : 'Nuevo permiso'"></h1><p class="muted">Completa los datos laborales para registrar la solicitud.</p></div><span class="badge good">BORRADOR</span></div>
+<div class="alert warning" role="status" th:if="${aviso}" th:text="${aviso}"></div>
+<form class="card" th:action="${id != null} ? @{/permisos/{id}(id=${id})} : @{/permisos}" th:object="${solicitud}" method="post">
+<div class="alert error" role="alert" th:if="${#fields.hasAnyErrors()}">Revisa los campos señalados antes de guardar.</div>
+<div class="form-grid">
+<div><label for="trabajadorIdExterno">Código del trabajador *</label><input id="trabajadorIdExterno" th:field="*{trabajadorIdExterno}" maxlength="50" required placeholder="T-00123"><small class="field-error" th:errors="*{trabajadorIdExterno}"></small></div>
+<div><label for="nombreTrabajador">Nombre completo *</label><input id="nombreTrabajador" th:field="*{nombreTrabajador}" maxlength="150" required><small class="field-error" th:errors="*{nombreTrabajador}"></small></div>
+<div><label for="empresaActualCodigo">Código de empresa actual *</label><input id="empresaActualCodigo" th:field="*{empresaActualCodigo}" maxlength="20" required placeholder="EMP-02"><small class="field-error" th:errors="*{empresaActualCodigo}"></small></div>
+<div><label for="areaActualCodigo">Código del área actual *</label><input id="areaActualCodigo" th:field="*{areaActualCodigo}" maxlength="20" required placeholder="AREA-OPE"><small class="field-error" th:errors="*{areaActualCodigo}"></small></div>
+<div><label for="fechaIngreso">Fecha de ingreso original *</label><input id="fechaIngreso" th:field="*{fechaIngreso}" type="date" required><small class="field-error" th:errors="*{fechaIngreso}"></small></div>
+<div><label for="areaProcedenciaCodigo">Código del área de procedencia</label><input id="areaProcedenciaCodigo" th:field="*{areaProcedenciaCodigo}" maxlength="20" placeholder="AREA-ADM"><small class="field-error" th:errors="*{areaProcedenciaCodigo}"></small></div>
+</div><p class="note">* Campos obligatorios. Guardar un borrador no emite el permiso ni modifica la ficha del trabajador.</p><div class="actions"><button class="button" type="submit">Guardar borrador</button><a class="button secondary" th:href="@{/permisos}">Volver a permisos</a></div>
+</form></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

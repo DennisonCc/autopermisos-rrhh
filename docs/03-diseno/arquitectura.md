@@ -669,7 +669,7 @@ Requisitos para el equipo de base de datos corporativa:
 - **Flyway** administra el esquema: `V1__esquema_inicial.sql`, `V2__catalogos.sql`, `V3__reglas_iniciales.sql`, etc.
 - Los catálogos de formatos y reglas se cargan en migraciones revisadas; las reglas de producción solo después de la validación de RRHH.
 - Los usuarios iniciales se cargan con un script de aprovisionamiento; las contraseñas se almacenan con BCrypt y nunca en texto plano.
-- Los datos de demostración se cargan solo en el perfil `dev` o en un script separado.
+- Los datos iniciales se cargan en los perfiles `dev` y `local` cuando las tablas están vacías.
 - Las pruebas de integración aplican todas las migraciones sobre un PostgreSQL de Testcontainers.
 
 ### 12.6 Retención y protección de datos

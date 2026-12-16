@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ficha del trabajador')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <nav class="breadcrumb"><a th:href="@{/trabajadores}">Trabajadores</a><span>/</span> Ficha laboral</nav>
+    <a class="text-link" th:href="@{/trabajadores}">← Volver a buscar</a>
+    <div class="alert error" role="alert" th:if="${error}" th:text="${error}"></div>
+    <th:block th:if="${ficha != null}" th:with="t=${ficha.trabajador}">
+        <div class="page-heading"><div><p class="eyebrow">FICHA DEL TRABAJADOR</p><h1 th:text="${t.nombre}"></h1><p class="muted" th:text="${t.id} + ' · Identificación: ' + ${t.identificacion}"></p></div><span class="badge" th:classappend="${ficha.faltantes.isEmpty()} ? 'good' : 'warning'" th:text="${ficha.faltantes.isEmpty()} ? 'Datos completos' : 'Datos por verificar'"></span></div>
+        <section class="card"><div class="section-heading"><h2>Información laboral</h2><span class="badge neutral">Solo lectura</span></div>
+            <dl class="details-grid"><div><dt>Empresa actual</dt><dd th:text="${t.empresa ?: 'Sin registrar'}"></dd></div><div><dt>Área actual</dt><dd th:text="${t.area ?: 'Sin registrar'}"></dd></div><div><dt>Fecha de ingreso original</dt><dd th:text="${t.fechaIngreso != null ? #temporals.format(t.fechaIngreso, 'dd/MM/yyyy') : 'Sin registrar'}"></dd></div><div><dt>Antigüedad laboral</dt><dd th:text="${ficha.antiguedad}"></dd></div><div><dt>Área de procedencia</dt><dd th:text="${t.areaProcedencia ?: 'Sin registrar'}"></dd></div></dl>
+            <p class="note">La antigüedad se calcula desde la fecha de ingreso original, antes de la división empresarial.</p>
+        </section>
+        <section class="alert warning" th:if="${!ficha.faltantes.isEmpty()}" role="alert"><h2>Información pendiente de validación</h2><p>Los siguientes datos requieren revisión por RRHH:</p><ul><li th:each="campo : ${ficha.faltantes}" th:text="${campo}"></li></ul><p>No se podrán asignar formatos hasta que se complete o corrija la información en la fuente de trabajadores.</p></section>
+        <div class="alert success" th:if="${ficha.faltantes.isEmpty()}"><strong>Información laboral completa</strong><p>La ficha contiene los datos necesarios para evaluar las reglas de asignación en la siguiente etapa.</p></div>
+        <div class="actions"><a class="button" th:href="@{/permisos/nuevo(trabajador=${t.id})}">Crear borrador de permiso →</a><a class="button secondary" th:href="@{/trabajadores}">Nueva búsqueda</a></div>
+    </th:block>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

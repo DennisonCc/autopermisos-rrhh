@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.exception;
+
+import java.net.URI;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@RestControllerAdvice
+<span class="fc" id="L20">public class GlobalExceptionHandler {</span>
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ProblemDetail&gt; manejarValidacion(
+            MethodArgumentNotValidException excepcion,
+            HttpServletRequest peticion) {
+
+<span class="fc" id="L27">        Map&lt;String, String&gt; detalles = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L28">        excepcion.getBindingResult().getFieldErrors().forEach(error -&gt;</span>
+<span class="fc" id="L29">                detalles.putIfAbsent(error.getField(), error.getDefaultMessage()));</span>
+
+<span class="fc" id="L31">        return construir(HttpStatus.BAD_REQUEST, &quot;La solicitud contiene datos inválidos&quot;, peticion, detalles);</span>
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;ProblemDetail&gt; manejarJsonInvalido(
+            HttpMessageNotReadableException excepcion,
+            HttpServletRequest peticion) {
+
+<span class="fc" id="L39">        return construir(HttpStatus.BAD_REQUEST, &quot;El cuerpo de la solicitud no es válido&quot;, peticion, Map.of());</span>
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ProblemDetail&gt; manejarParametroInvalido(
+            MethodArgumentTypeMismatchException excepcion,
+            HttpServletRequest peticion) {
+
+<span class="fc" id="L47">        return construir(HttpStatus.BAD_REQUEST,</span>
+<span class="fc" id="L48">                &quot;El parámetro '&quot; + excepcion.getName() + &quot;' no tiene un valor válido&quot;, peticion, Map.of());</span>
+    }
+
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity&lt;ProblemDetail&gt; manejarNoEncontrado(
+            RecursoNoEncontradoException excepcion,
+            HttpServletRequest peticion) {
+
+<span class="fc" id="L56">        return construir(HttpStatus.NOT_FOUND, excepcion.getMessage(), peticion, Map.of());</span>
+    }
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity&lt;ProblemDetail&gt; manejarReglaNegocio(
+            ReglaNegocioException excepcion,
+            HttpServletRequest peticion) {
+
+<span class="fc" id="L64">        return construir(HttpStatus.CONFLICT, excepcion.getMessage(), peticion, Map.of());</span>
+    }
+
+    private ResponseEntity&lt;ProblemDetail&gt; construir(
+            HttpStatus estado,
+            String mensaje,
+            HttpServletRequest peticion,
+            Map&lt;String, String&gt; detalles) {
+
+<span class="fc" id="L73">        ProblemDetail error = ProblemDetail.forStatusAndDetail(estado, mensaje);</span>
+<span class="fc" id="L74">        error.setInstance(URI.create(peticion.getRequestURI()));</span>
+<span class="fc" id="L75">        error.setProperty(&quot;timestamp&quot;, Instant.now());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!detalles.isEmpty()) {</span>
+<span class="fc" id="L77">            error.setProperty(&quot;detalles&quot;, detalles);</span>
+        }
+<span class="fc" id="L79">        return ResponseEntity.status(estado).body(error);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

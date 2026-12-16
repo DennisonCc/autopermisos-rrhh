@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: autopermisos
       POSTGRES_USER: autopermisos
-      POSTGRES_PASSWORD: autopermisos
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el entorno o .env local}
     ports:
       - "5432:5432"
     volumes:
@@ -21,7 +21,9 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://db:5432/autopermisos
       DB_USER: autopermisos
-      DB_PASSWORD: autopermisos
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el entorno o .env local}
+      RRHH_USER: ${RRHH_USER:?Defina RRHH_USER para el acceso a RRHH}
+      RRHH_PASSWORD: ${RRHH_PASSWORD:?Defina RRHH_PASSWORD para el acceso a RRHH}
       TZ: America/Guayaquil
     ports:
       - "8080:8080"

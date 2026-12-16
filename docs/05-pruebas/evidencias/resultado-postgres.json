@@ -1,0 +1,16 @@
+{
+  "mediaMs" : 180.79332699999998,
+  "base" : "PostgreSQL",
+  "errores" : 0,
+  "usuariosSimultaneos" : 5,
+  "trabajadores" : 500,
+  "p95Ms" : 322.7437,
+  "solicitudes" : 100,
+  "limiteMs" : 2000,
+  "cumple" : true,
+  "maximoMs" : 380.2665,
+  "java" : "21.0.12.1",
+  "sistema" : "Windows 11",
+  "procesadores" : 12,
+  "fecha" : "2026-12-15T23:10:11.842564Z"
+}

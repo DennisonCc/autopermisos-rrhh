@@ -1,0 +1,16 @@
+{
+  "mediaMs" : 93.294781,
+  "maximoMs" : 182.1593,
+  "cumple" : true,
+  "limiteMs" : 2000,
+  "solicitudes" : 100,
+  "p95Ms" : 135.5424,
+  "trabajadores" : 500,
+  "usuariosSimultaneos" : 5,
+  "errores" : 0,
+  "base" : "H2",
+  "java" : "21.0.12.1",
+  "sistema" : "Windows 11",
+  "procesadores" : 12,
+  "fecha" : "2026-12-15T22:57:13.847572800Z"
+}

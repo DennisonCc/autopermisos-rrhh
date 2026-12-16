@@ -9,6 +9,16 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- Integración del taller: Location, filtro por estado y errores ProblemDetail.
+- Inicio con indicadores y pantallas web de creación, edición, consulta y cancelación de borradores.
+- PostgreSQL local persistente, migración de usuarios con BCrypt y scripts de arranque/pruebas.
+- Pruebas unitarias, funcionales, seguridad, caída de fuente, PostgreSQL y carga de cinco usuarios.
+- Cobertura JaCoCo y documentación reproducible de la estrategia de pruebas.
+- Primera versión web con acceso de RRHH, búsqueda y ficha laboral con Thymeleaf.
+- Fuente corporativa simulada de 12 trabajadores y cuatro empresas en desarrollo.
+- Validación de datos faltantes y antigüedad desde el ingreso original.
+- Autenticación por sesión, autorización por rol y protección CSRF.
+- Pruebas web y de antigüedad, y guion de presentación de la primera versión.
 - Estructura inicial del repositorio.
 - Configuración base de Spring Boot con Maven.
 - Maven Wrapper 3.9.9 para compilar sin Maven instalado.

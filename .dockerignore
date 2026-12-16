@@ -1,10 +1,8 @@
 .git
-.github
-.idea
-.vscode
-.settings
 target
-docs
-scripts
-*.md
+.env
+.env.*
+!.env.example
+data
+logs
 *.log

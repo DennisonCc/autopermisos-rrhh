@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Trabajador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.trabajadores</a> &gt; <span class="el_source">Trabajador.java</span></div><h1>Trabajador.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.trabajadores;
+
+import java.time.LocalDate;
+import jakarta.persistence.*;
+
+/** Datos de lectura procedentes de la fuente corporativa. */
+@Entity
+@Table(name = &quot;trabajadores&quot;)
+public class Trabajador {
+    @Id
+    @Column(length = 50)
+    private String id;
+    @Column(nullable = false, unique = true, length = 30)
+    private String identificacion;
+    @Column(nullable = false, length = 150)
+    private String nombre;
+    @Column(length = 100)
+    private String empresa;
+    @Column(length = 100)
+    private String area;
+    private LocalDate fechaIngreso;
+    @Column(name = &quot;area_procedencia&quot;, length = 100)
+    private String areaProcedencia;
+
+<span class="fc" id="L25">    protected Trabajador() { }</span>
+
+    public Trabajador(String id, String identificacion, String nombre, String empresa,
+<span class="fc" id="L28">            String area, LocalDate fechaIngreso, String areaProcedencia) {</span>
+<span class="fc" id="L29">        this.id = id;</span>
+<span class="fc" id="L30">        this.identificacion = identificacion;</span>
+<span class="fc" id="L31">        this.nombre = nombre;</span>
+<span class="fc" id="L32">        this.empresa = empresa;</span>
+<span class="fc" id="L33">        this.area = area;</span>
+<span class="fc" id="L34">        this.fechaIngreso = fechaIngreso;</span>
+<span class="fc" id="L35">        this.areaProcedencia = areaProcedencia;</span>
+<span class="fc" id="L36">    }</span>
+
+<span class="fc" id="L38">    public String getId() { return id; }</span>
+<span class="fc" id="L39">    public String getIdentificacion() { return identificacion; }</span>
+<span class="fc" id="L40">    public String getNombre() { return nombre; }</span>
+<span class="fc" id="L41">    public String getEmpresa() { return empresa; }</span>
+<span class="fc" id="L42">    public String getArea() { return area; }</span>
+<span class="fc" id="L43">    public LocalDate getFechaIngreso() { return fechaIngreso; }</span>
+<span class="fc" id="L44">    public String getAreaProcedencia() { return areaProcedencia; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

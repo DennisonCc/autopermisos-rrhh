@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrabajadoresDemoInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.config</a> &gt; <span class="el_source">TrabajadoresDemoInitializer.java</span></div><h1>TrabajadoresDemoInitializer.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.config;
+
+import java.time.LocalDate;
+import java.util.List;
+import com.autopermisos.rrhh.trabajadores.Trabajador;
+import com.autopermisos.rrhh.trabajadores.TrabajadorRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
+@Configuration
+@Profile({&quot;dev&quot;, &quot;local&quot;})
+<span class="nc" id="L14">public class TrabajadoresDemoInitializer {</span>
+    @Bean
+    CommandLineRunner trabajadoresDemo(TrabajadorRepository repository) {
+<span class="nc" id="L17">        return args -&gt; {</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">            if (repository.count() != 0) return;</span>
+<span class="nc" id="L19">            repository.saveAll(List.of(</span>
+<span class="nc" id="L20">                trabajador(&quot;T-00123&quot;, &quot;ID-001&quot;, &quot;Ana María Pérez&quot;, &quot;Andes Servicios&quot;, &quot;Operaciones&quot;, &quot;2019-03-15&quot;, &quot;Administración&quot;),</span>
+<span class="nc" id="L21">                trabajador(&quot;T-00456&quot;, &quot;ID-002&quot;, &quot;Luis Gómez&quot;, &quot;Andes Industrial&quot;, &quot;Administración&quot;, &quot;2021-07-01&quot;, null),</span>
+<span class="nc" id="L22">                trabajador(&quot;T-00789&quot;, &quot;ID-003&quot;, &quot;María López&quot;, &quot;Andes Comercial&quot;, &quot;Ventas&quot;, &quot;2018-01-10&quot;, &quot;Operaciones&quot;),</span>
+<span class="nc" id="L23">                trabajador(&quot;T-00004&quot;, &quot;ID-004&quot;, &quot;Carlos Mendoza&quot;, &quot;Andes Logística&quot;, &quot;Distribución&quot;, &quot;2020-05-20&quot;, &quot;Bodega&quot;),</span>
+<span class="nc" id="L24">                trabajador(&quot;T-00005&quot;, &quot;ID-005&quot;, &quot;Sofía Torres&quot;, &quot;Andes Servicios&quot;, &quot;Tecnología&quot;, &quot;2022-02-14&quot;, &quot;Administración&quot;),</span>
+<span class="nc" id="L25">                trabajador(&quot;T-00006&quot;, &quot;ID-006&quot;, &quot;Diego Ramírez&quot;, &quot;Andes Industrial&quot;, &quot;Producción&quot;, &quot;2015-08-03&quot;, &quot;Operaciones&quot;),</span>
+<span class="nc" id="L26">                trabajador(&quot;T-00007&quot;, &quot;ID-007&quot;, &quot;Valentina Castro&quot;, &quot;Andes Comercial&quot;, &quot;Contabilidad&quot;, &quot;2023-11-06&quot;, &quot;Finanzas&quot;),</span>
+<span class="nc" id="L27">                trabajador(&quot;T-00008&quot;, &quot;ID-008&quot;, &quot;Andrés Molina&quot;, &quot;Andes Logística&quot;, &quot;Bodega&quot;, &quot;2017-06-12&quot;, &quot;Distribución&quot;),</span>
+<span class="nc" id="L28">                trabajador(&quot;T-00009&quot;, &quot;ID-009&quot;, &quot;Camila Herrera&quot;, &quot;Andes Servicios&quot;, &quot;Recursos Humanos&quot;, &quot;2020-09-21&quot;, &quot;Administración&quot;),</span>
+<span class="nc" id="L29">                trabajador(&quot;T-00010&quot;, &quot;ID-010&quot;, &quot;José Pérez&quot;, &quot;Andes Industrial&quot;, &quot;Mantenimiento&quot;, &quot;2016-04-18&quot;, &quot;Operaciones&quot;),</span>
+<span class="nc" id="L30">                trabajador(&quot;T-00011&quot;, &quot;ID-011&quot;, &quot;Lucía Vargas&quot;, &quot;Andes Comercial&quot;, &quot;Ventas&quot;, null, &quot;Comercial&quot;),</span>
+<span class="nc" id="L31">                trabajador(&quot;T-00012&quot;, &quot;ID-012&quot;, &quot;Mateo Ortiz&quot;, null, &quot;Distribución&quot;, &quot;2024-01-08&quot;, &quot;Bodega&quot;)</span>
+            ));
+<span class="nc" id="L33">        };</span>
+    }
+
+    private Trabajador trabajador(String id, String identificacion, String nombre,
+            String empresa, String area, String ingreso, String procedencia) {
+<span class="nc" id="L38">        return new Trabajador(id, identificacion, nombre, empresa, area,</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">                ingreso == null ? null : LocalDate.parse(ingreso), procedencia);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

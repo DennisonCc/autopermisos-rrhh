@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PermisoWebController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.controller</a> &gt; <span class="el_source">PermisoWebController.java</span></div><h1>PermisoWebController.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.controller;
+
+import java.util.Map;
+import com.autopermisos.rrhh.domain.EstadoPermiso;
+import com.autopermisos.rrhh.dto.PermisoRequest;
+import com.autopermisos.rrhh.exception.RecursoNoEncontradoException;
+import com.autopermisos.rrhh.exception.ReglaNegocioException;
+import com.autopermisos.rrhh.service.PermisoService;
+import com.autopermisos.rrhh.trabajadores.TrabajadorService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping(&quot;/permisos&quot;)
+public class PermisoWebController {
+    private final PermisoService permisos;
+    private final TrabajadorService trabajadores;
+
+<span class="fc" id="L25">    public PermisoWebController(PermisoService permisos, TrabajadorService trabajadores) {</span>
+<span class="fc" id="L26">        this.permisos = permisos;</span>
+<span class="fc" id="L27">        this.trabajadores = trabajadores;</span>
+<span class="fc" id="L28">    }</span>
+
+    @GetMapping
+    String listar(@RequestParam(required = false) EstadoPermiso estado, Model model) {
+<span class="fc" id="L32">        model.addAttribute(&quot;permisos&quot;, permisos.listar(estado));</span>
+<span class="fc" id="L33">        model.addAttribute(&quot;estados&quot;, EstadoPermiso.values());</span>
+<span class="fc" id="L34">        model.addAttribute(&quot;estado&quot;, estado);</span>
+<span class="fc" id="L35">        return &quot;permisos/lista&quot;;</span>
+    }
+
+    @GetMapping(&quot;/nuevo&quot;)
+    String nuevo(@RequestParam(required = false) String trabajador, Model model) {
+<span class="fc" id="L40">        PermisoRequest form = new PermisoRequest(&quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, null, &quot;&quot;);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (trabajador != null) {</span>
+<span class="fc" id="L42">            var ficha = trabajadores.obtener(trabajador);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (ficha == null) throw new RecursoNoEncontradoException(&quot;No se encontró al trabajador seleccionado&quot;);</span>
+<span class="fc" id="L44">            var t = ficha.trabajador();</span>
+<span class="fc" id="L45">            form = new PermisoRequest(t.getId(), t.getNombre(), &quot;&quot;, &quot;&quot;, t.getFechaIngreso(), &quot;&quot;);</span>
+<span class="fc" id="L46">            model.addAttribute(&quot;aviso&quot;, &quot;Datos del trabajador cargados. Complete los códigos de empresa y área antes de guardar.&quot;);</span>
+        }
+<span class="fc" id="L48">        model.addAttribute(&quot;solicitud&quot;, form);</span>
+<span class="fc" id="L49">        return &quot;permisos/formulario&quot;;</span>
+    }
+
+    @PostMapping
+    String crear(@Valid @ModelAttribute(&quot;solicitud&quot;) PermisoRequest solicitud, BindingResult errores,
+            RedirectAttributes flash) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (errores.hasErrors()) return &quot;permisos/formulario&quot;;</span>
+<span class="fc" id="L56">        var creado = permisos.crear(solicitud);</span>
+<span class="fc" id="L57">        flash.addFlashAttribute(&quot;mensaje&quot;, &quot;Borrador creado correctamente.&quot;);</span>
+<span class="fc" id="L58">        return &quot;redirect:/permisos/&quot; + creado.id();</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    String detalle(@PathVariable Long id, Model model) {
+<span class="fc" id="L63">        model.addAttribute(&quot;permiso&quot;, permisos.obtener(id));</span>
+<span class="fc" id="L64">        return &quot;permisos/detalle&quot;;</span>
+    }
+
+    @GetMapping(&quot;/{id}/editar&quot;)
+    String editar(@PathVariable Long id, Model model) {
+<span class="fc" id="L69">        var p = permisos.obtener(id);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (p.estado() != EstadoPermiso.BORRADOR) throw new ReglaNegocioException(&quot;Solo se puede editar un permiso en BORRADOR.&quot;);</span>
+<span class="fc" id="L71">        model.addAttribute(&quot;id&quot;, id);</span>
+<span class="fc" id="L72">        model.addAttribute(&quot;solicitud&quot;, new PermisoRequest(p.trabajadorIdExterno(), p.nombreTrabajador(),</span>
+<span class="fc" id="L73">                p.empresaActualCodigo(), p.areaActualCodigo(), p.fechaIngreso(), p.areaProcedenciaCodigo()));</span>
+<span class="fc" id="L74">        return &quot;permisos/formulario&quot;;</span>
+    }
+
+    @PostMapping(&quot;/{id}&quot;)
+    String actualizar(@PathVariable Long id, @Valid @ModelAttribute(&quot;solicitud&quot;) PermisoRequest solicitud,
+            BindingResult errores, Model model, RedirectAttributes flash) {
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (errores.hasErrors()) {</span>
+<span class="nc" id="L81">            model.addAttribute(&quot;id&quot;, id);</span>
+<span class="nc" id="L82">            return &quot;permisos/formulario&quot;;</span>
+        }
+<span class="fc" id="L84">        permisos.actualizar(id, solicitud);</span>
+<span class="fc" id="L85">        flash.addFlashAttribute(&quot;mensaje&quot;, &quot;Borrador actualizado correctamente.&quot;);</span>
+<span class="fc" id="L86">        return &quot;redirect:/permisos/&quot; + id;</span>
+    }
+
+    @PostMapping(&quot;/{id}/cancelar&quot;)
+    String cancelar(@PathVariable Long id, RedirectAttributes flash) {
+<span class="fc" id="L91">        permisos.cancelar(id);</span>
+<span class="fc" id="L92">        flash.addFlashAttribute(&quot;mensaje&quot;, &quot;Permiso cancelado correctamente.&quot;);</span>
+<span class="fc" id="L93">        return &quot;redirect:/permisos/&quot; + id;</span>
+    }
+
+    @ExceptionHandler({RecursoNoEncontradoException.class, ReglaNegocioException.class})
+    ModelAndView error(RuntimeException ex) {
+<span class="fc" id="L98">        var vista = new ModelAndView(&quot;problema&quot;, Map.of(&quot;mensajeError&quot;, ex.getMessage()));</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        vista.setStatus(ex instanceof RecursoNoEncontradoException ? HttpStatus.NOT_FOUND : HttpStatus.CONFLICT);</span>
+<span class="fc" id="L100">        return vista;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

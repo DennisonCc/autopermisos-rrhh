@@ -25,9 +25,12 @@ public class PermisoService {
     }
 
     @Transactional(readOnly = true)
-    public List<PermisoResponse> listar() {
-        return permisoRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
-                .stream()
+    public List<PermisoResponse> listar(EstadoPermiso estado) {
+        Sort orden = Sort.by(Sort.Direction.ASC, "id");
+        List<Permiso> permisos = estado == null
+                ? permisoRepository.findAll(orden)
+                : permisoRepository.findByEstado(estado, orden);
+        return permisos.stream()
                 .map(PermisoResponse::desde)
                 .toList();
     }
@@ -37,11 +40,16 @@ public class PermisoService {
         return PermisoResponse.desde(buscar(id));
     }
 
+    @Transactional(readOnly = true)
+    public long contarBorradores() {
+        return permisoRepository.countByEstado(EstadoPermiso.BORRADOR);
+    }
+
     @Transactional
     public PermisoResponse crear(PermisoRequest solicitud) {
         Permiso permiso = new Permiso();
         aplicarDatos(permiso, solicitud);
-        return PermisoResponse.desde(permisoRepository.save(permiso));
+        return PermisoResponse.desde(permisoRepository.saveAndFlush(permiso));
     }
 
     @Transactional
@@ -55,7 +63,7 @@ public class PermisoService {
         }
 
         aplicarDatos(permiso, solicitud);
-        return PermisoResponse.desde(permisoRepository.save(permiso));
+        return PermisoResponse.desde(permisoRepository.saveAndFlush(permiso));
     }
 
     @Transactional
@@ -68,7 +76,7 @@ public class PermisoService {
         }
 
         permiso.setEstado(EstadoPermiso.CANCELADO);
-        return PermisoResponse.desde(permisoRepository.save(permiso));
+        return PermisoResponse.desde(permisoRepository.saveAndFlush(permiso));
     }
 
     private Permiso buscar(Long id) {

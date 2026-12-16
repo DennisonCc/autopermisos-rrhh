@@ -1,0 +1,82 @@
+[
+  {
+    "name": "com.autopermisos.rrhh.AutopermisosRrhhApplicationTests",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "73.295"
+  },
+  {
+    "name": "com.autopermisos.rrhh.controller.FlujoWebTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "11.723"
+  },
+  {
+    "name": "com.autopermisos.rrhh.controller.PermisoControllerTest",
+    "tests": "16",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.762"
+  },
+  {
+    "name": "com.autopermisos.rrhh.controller.SeguridadTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.592"
+  },
+  {
+    "name": "com.autopermisos.rrhh.postgres.PostgresIntegracionTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "74.677"
+  },
+  {
+    "name": "com.autopermisos.rrhh.rendimiento.BusquedaRendimientoTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "137.852"
+  },
+  {
+    "name": "com.autopermisos.rrhh.service.PermisoServiceTest",
+    "tests": "11",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.461"
+  },
+  {
+    "name": "com.autopermisos.rrhh.trabajadores.FuenteNoDisponibleTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "5.231"
+  },
+  {
+    "name": "com.autopermisos.rrhh.trabajadores.TrabajadorServiceTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.151"
+  },
+  {
+    "name": "com.autopermisos.rrhh.trabajadores.TrabajadorWebTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.28"
+  }
+]

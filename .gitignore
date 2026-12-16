@@ -1,5 +1,6 @@
 # Java / Maven
 target/
+.maven-cache/
 *.class
 *.jar
 *.war
@@ -27,5 +28,6 @@ Thumbs.db
 !.env.example
 
 # Logs
+data/
 logs/
 *.log

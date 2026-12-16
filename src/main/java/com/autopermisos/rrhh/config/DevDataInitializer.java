@@ -12,7 +12,7 @@ import com.autopermisos.rrhh.domain.Permiso;
 import com.autopermisos.rrhh.repository.PermisoRepository;
 
 @Configuration
-@Profile("dev")
+@Profile({"dev", "local"})
 public class DevDataInitializer {
 
     @Bean

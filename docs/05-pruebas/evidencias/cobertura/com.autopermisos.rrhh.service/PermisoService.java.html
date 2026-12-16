@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PermisoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.service</a> &gt; <span class="el_source">PermisoService.java</span></div><h1>PermisoService.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.service;
+
+import java.util.List;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import com.autopermisos.rrhh.domain.EstadoPermiso;
+import com.autopermisos.rrhh.domain.Permiso;
+import com.autopermisos.rrhh.dto.PermisoRequest;
+import com.autopermisos.rrhh.dto.PermisoResponse;
+import com.autopermisos.rrhh.exception.RecursoNoEncontradoException;
+import com.autopermisos.rrhh.exception.ReglaNegocioException;
+import com.autopermisos.rrhh.repository.PermisoRepository;
+
+@Service
+public class PermisoService {
+
+    private final PermisoRepository permisoRepository;
+
+<span class="fc" id="L23">    public PermisoService(PermisoRepository permisoRepository) {</span>
+<span class="fc" id="L24">        this.permisoRepository = permisoRepository;</span>
+<span class="fc" id="L25">    }</span>
+
+    @Transactional(readOnly = true)
+    public List&lt;PermisoResponse&gt; listar(EstadoPermiso estado) {
+<span class="fc" id="L29">        Sort orden = Sort.by(Sort.Direction.ASC, &quot;id&quot;);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        List&lt;Permiso&gt; permisos = estado == null</span>
+<span class="fc" id="L31">                ? permisoRepository.findAll(orden)</span>
+<span class="fc" id="L32">                : permisoRepository.findByEstado(estado, orden);</span>
+<span class="fc" id="L33">        return permisos.stream()</span>
+<span class="fc" id="L34">                .map(PermisoResponse::desde)</span>
+<span class="fc" id="L35">                .toList();</span>
+    }
+
+    @Transactional(readOnly = true)
+    public PermisoResponse obtener(Long id) {
+<span class="fc" id="L40">        return PermisoResponse.desde(buscar(id));</span>
+    }
+
+    @Transactional(readOnly = true)
+    public long contarBorradores() {
+<span class="fc" id="L45">        return permisoRepository.countByEstado(EstadoPermiso.BORRADOR);</span>
+    }
+
+    @Transactional
+    public PermisoResponse crear(PermisoRequest solicitud) {
+<span class="fc" id="L50">        Permiso permiso = new Permiso();</span>
+<span class="fc" id="L51">        aplicarDatos(permiso, solicitud);</span>
+<span class="fc" id="L52">        return PermisoResponse.desde(permisoRepository.saveAndFlush(permiso));</span>
+    }
+
+    @Transactional
+    public PermisoResponse actualizar(Long id, PermisoRequest solicitud) {
+<span class="fc" id="L57">        Permiso permiso = buscar(id);</span>
+
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (!permiso.esEditable()) {</span>
+<span class="fc" id="L60">            throw new ReglaNegocioException(</span>
+                    &quot;Solo se puede modificar un permiso en estado BORRADOR; estado actual: &quot;
+<span class="fc" id="L62">                            + permiso.getEstado());</span>
+        }
+
+<span class="fc" id="L65">        aplicarDatos(permiso, solicitud);</span>
+<span class="fc" id="L66">        return PermisoResponse.desde(permisoRepository.saveAndFlush(permiso));</span>
+    }
+
+    @Transactional
+    public PermisoResponse cancelar(Long id) {
+<span class="fc" id="L71">        Permiso permiso = buscar(id);</span>
+
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (!permiso.esCancelable()) {</span>
+<span class="fc" id="L74">            throw new ReglaNegocioException(</span>
+<span class="fc" id="L75">                    &quot;No se puede cancelar un permiso en estado &quot; + permiso.getEstado());</span>
+        }
+
+<span class="fc" id="L78">        permiso.setEstado(EstadoPermiso.CANCELADO);</span>
+<span class="fc" id="L79">        return PermisoResponse.desde(permisoRepository.saveAndFlush(permiso));</span>
+    }
+
+    private Permiso buscar(Long id) {
+<span class="fc" id="L83">        return permisoRepository.findById(id)</span>
+<span class="fc" id="L84">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(</span>
+                        &quot;No se encontró el permiso con id &quot; + id));
+    }
+
+    private void aplicarDatos(Permiso permiso, PermisoRequest solicitud) {
+<span class="fc" id="L89">        permiso.setTrabajadorIdExterno(limpiar(solicitud.trabajadorIdExterno()));</span>
+<span class="fc" id="L90">        permiso.setNombreTrabajador(limpiar(solicitud.nombreTrabajador()));</span>
+<span class="fc" id="L91">        permiso.setEmpresaActualCodigo(limpiar(solicitud.empresaActualCodigo()));</span>
+<span class="fc" id="L92">        permiso.setAreaActualCodigo(limpiar(solicitud.areaActualCodigo()));</span>
+<span class="fc" id="L93">        permiso.setFechaIngreso(solicitud.fechaIngreso());</span>
+<span class="fc" id="L94">        permiso.setAreaProcedenciaCodigo(</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                StringUtils.hasText(solicitud.areaProcedenciaCodigo())</span>
+<span class="fc" id="L96">                        ? solicitud.areaProcedenciaCodigo().trim()</span>
+<span class="fc" id="L97">                        : null);</span>
+<span class="fc" id="L98">    }</span>
+
+    private String limpiar(String valor) {
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        return valor == null ? null : valor.trim();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

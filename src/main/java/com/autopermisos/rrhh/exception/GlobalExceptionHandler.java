@@ -1,15 +1,18 @@
 package com.autopermisos.rrhh.exception;
 
+import java.net.URI;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -17,7 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> manejarValidacion(
+    public ResponseEntity<ProblemDetail> manejarValidacion(
             MethodArgumentNotValidException excepcion,
             HttpServletRequest peticion) {
 
@@ -25,27 +28,28 @@ public class GlobalExceptionHandler {
         excepcion.getBindingResult().getFieldErrors().forEach(error ->
                 detalles.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
-        return construir(
-                HttpStatus.BAD_REQUEST,
-                "La solicitud contiene datos inválidos",
-                peticion,
-                detalles);
+        return construir(HttpStatus.BAD_REQUEST, "La solicitud contiene datos inválidos", peticion, detalles);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> manejarJsonInvalido(
+    public ResponseEntity<ProblemDetail> manejarJsonInvalido(
             HttpMessageNotReadableException excepcion,
             HttpServletRequest peticion) {
 
-        return construir(
-                HttpStatus.BAD_REQUEST,
-                "El cuerpo de la solicitud no es válido",
-                peticion,
-                Map.of());
+        return construir(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud no es válido", peticion, Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ProblemDetail> manejarParametroInvalido(
+            MethodArgumentTypeMismatchException excepcion,
+            HttpServletRequest peticion) {
+
+        return construir(HttpStatus.BAD_REQUEST,
+                "El parámetro '" + excepcion.getName() + "' no tiene un valor válido", peticion, Map.of());
     }
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
-    public ResponseEntity<ErrorResponse> manejarNoEncontrado(
+    public ResponseEntity<ProblemDetail> manejarNoEncontrado(
             RecursoNoEncontradoException excepcion,
             HttpServletRequest peticion) {
 
@@ -53,27 +57,25 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ReglaNegocioException.class)
-    public ResponseEntity<ErrorResponse> manejarReglaNegocio(
+    public ResponseEntity<ProblemDetail> manejarReglaNegocio(
             ReglaNegocioException excepcion,
             HttpServletRequest peticion) {
 
         return construir(HttpStatus.CONFLICT, excepcion.getMessage(), peticion, Map.of());
     }
 
-    private ResponseEntity<ErrorResponse> construir(
+    private ResponseEntity<ProblemDetail> construir(
             HttpStatus estado,
             String mensaje,
             HttpServletRequest peticion,
             Map<String, String> detalles) {
 
-        ErrorResponse error = new ErrorResponse(
-                Instant.now(),
-                estado.value(),
-                estado.getReasonPhrase(),
-                mensaje,
-                peticion.getRequestURI(),
-                detalles);
-
+        ProblemDetail error = ProblemDetail.forStatusAndDetail(estado, mensaje);
+        error.setInstance(URI.create(peticion.getRequestURI()));
+        error.setProperty("timestamp", Instant.now());
+        if (!detalles.isEmpty()) {
+            error.setProperty("detalles", detalles);
+        }
         return ResponseEntity.status(estado).body(error);
     }
 }

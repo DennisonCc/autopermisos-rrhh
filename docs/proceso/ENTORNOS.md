@@ -4,7 +4,8 @@
 
 | Entorno | Perfil | Base de datos | Cómo se ejecuta | Responsable |
 |---|---|---|---|---|
-| Local | `dev` | H2 en memoria | `./mvnw spring-boot:run` | Cada integrante |
+| Local | `local` | PostgreSQL 16 persistente | `./scripts/iniciar-local.ps1` | Cada integrante |
+| Desarrollo alternativo | `dev` | H2 en memoria | `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` | Cada integrante |
 | Pruebas | `test` | H2 en memoria | `./mvnw clean verify` | Integrante de calidad |
 | Preproducción | `prod` con Docker Compose | PostgreSQL 16 en contenedor | `docker compose up --build` | Dennison / DevOps |
 | Producción | `prod` | PostgreSQL 16 administrado | Pipeline de GitHub Actions y contenedor con TLS | Dennison / DevOps |
@@ -28,6 +29,8 @@ La preproducción y la producción usan el mismo perfil `prod`; cambian la infra
 | `DB_URL` | preprod, prod | URL JDBC de PostgreSQL |
 | `DB_USER` | preprod, prod | Usuario de la base de datos |
 | `DB_PASSWORD` | preprod, prod | Contraseña de la base de datos |
+| `RRHH_USER` / `RRHH_PASSWORD` | local, preprod, prod | Aprovisionamiento inicial del usuario de RRHH |
+| `DB_TEST_URL` | pruebas PostgreSQL | Base independiente de pruebas |
 | `SERVER_PORT` | local, preprod, prod | Puerto HTTP de la aplicación |
 | `TZ` | preprod, prod | Zona horaria del contenedor |
 | `JAVA_OPTS` | preprod, prod | Opciones de memoria de la JVM |

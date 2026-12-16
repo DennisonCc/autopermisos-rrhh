@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Buscar trabajadores')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <nav class="breadcrumb">Recursos Humanos <span>/</span> Trabajadores</nav>
+    <div class="page-heading"><div><p class="eyebrow">DIRECTORIO LABORAL</p><h1>Encuentra a tu trabajador</h1><p class="muted">Busca y consulta su información laboral antes de preparar un permiso.</p></div><span class="badge neutral">Solo consulta</span></div>
+    <section class="card search-card" aria-labelledby="search-title">
+        <h2 id="search-title">Buscar trabajador</h2>
+        <form th:action="@{/trabajadores}" method="get">
+            <label for="q">Nombre, identificación o código de trabajador</label>
+            <div class="search-row"><input id="q" name="q" th:value="${q}" placeholder="Ej.: Pérez, ID-001 o T-00123" maxlength="100" required><button class="button" type="submit">Buscar trabajador <span aria-hidden="true">→</span></button></div>
+            <small>También puedes buscar por una parte del nombre o de la identificación.</small>
+        </form>
+    </section>
+    <div class="alert error" role="alert" th:if="${error}" th:text="${error}"></div>
+    <section class="card" th:if="${resultados != null and !resultados.isEmpty()}">
+        <div class="section-heading"><h2>Resultados de búsqueda</h2><span class="badge neutral" th:text="${resultados.size()} + ' coincidencia(s)'"></span></div>
+        <p class="muted" th:if="${resultados.size() == 50}">Se muestran hasta 50 resultados. Afina tu búsqueda para encontrar al trabajador.</p>
+        <div class="table-scroll"><table><thead><tr><th>Trabajador</th><th>Identificación</th><th>Empresa actual</th><th>Área actual</th><th><span class="sr-only">Acción</span></th></tr></thead>
+        <tbody><tr th:each="t : ${resultados}"><td><strong th:text="${t.nombre}"></strong><small th:text="${t.id}"></small></td><td th:text="${t.identificacion}"></td><td th:text="${t.empresa ?: 'Sin registrar'}"></td><td th:text="${t.area ?: 'Sin registrar'}"></td><td><a class="text-link" th:href="@{/trabajadores/{id}(id=${t.id})}">Ver ficha →</a></td></tr></tbody></table></div>
+    </section>
+    <section class="card empty-state" th:if="${resultados != null and resultados.isEmpty()}"><div class="empty-icon" aria-hidden="true">⌕</div><h2>Trabajador no encontrado</h2><p class="muted">Verifique los datos ingresados e intente con otro nombre o identificación.</p><a class="text-link" href="#q">Realizar otra búsqueda →</a></section>
+    <section class="card empty-state" th:if="${!buscado}"><div class="empty-icon" aria-hidden="true">⌕</div><h2>Tu consulta empieza aquí</h2><p class="muted">Ingresa un nombre o identificación para encontrar al trabajador<br>y consultar su ficha laboral.</p></section>
+    <div class="info-strip"><strong>Información desde la fuente de trabajadores</strong><span>La consulta no modifica los datos laborales registrados.</span></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

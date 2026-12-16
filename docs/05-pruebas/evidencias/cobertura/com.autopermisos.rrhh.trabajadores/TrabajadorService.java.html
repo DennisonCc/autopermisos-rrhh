@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrabajadorService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.trabajadores</a> &gt; <span class="el_source">TrabajadorService.java</span></div><h1>TrabajadorService.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.trabajadores;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class TrabajadorService {
+    private final TrabajadorSourcePort source;
+    private final Clock clock;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public TrabajadorService(TrabajadorSourcePort source) {
+<span class="fc" id="L20">        this(source, Clock.system(ZoneId.of(&quot;America/Guayaquil&quot;)));</span>
+<span class="fc" id="L21">    }</span>
+
+<span class="fc" id="L23">    TrabajadorService(TrabajadorSourcePort source, Clock clock) {</span>
+<span class="fc" id="L24">        this.source = source;</span>
+<span class="fc" id="L25">        this.clock = clock;</span>
+<span class="fc" id="L26">    }</span>
+
+    public List&lt;Trabajador&gt; buscar(String criterio) {
+<span class="fc bfc" id="L29" title="All 6 branches covered.">        if (criterio == null || criterio.isBlank() || criterio.strip().length() &gt; 100) {</span>
+<span class="fc" id="L30">            return List.of();</span>
+        }
+<span class="fc" id="L32">        return source.buscar(criterio.strip());</span>
+    }
+
+    public Ficha obtener(String id) {
+<span class="fc" id="L36">        return source.obtener(id).map(this::ficha).orElse(null);</span>
+    }
+
+    public TrabajadorSourcePort.Resumen resumen() {
+<span class="fc" id="L40">        return source.resumen(LocalDate.now(clock));</span>
+    }
+
+    private Ficha ficha(Trabajador trabajador) {
+<span class="fc" id="L44">        List&lt;String&gt; faltantes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (vacio(trabajador.getEmpresa())) faltantes.add(&quot;Empresa actual&quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (vacio(trabajador.getArea())) faltantes.add(&quot;Área actual&quot;);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (vacio(trabajador.getAreaProcedencia())) faltantes.add(&quot;Área de procedencia&quot;);</span>
+<span class="fc" id="L48">        LocalDate ingreso = trabajador.getFechaIngreso();</span>
+<span class="fc" id="L49">        String antiguedad = &quot;No disponible&quot;;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (ingreso == null) {</span>
+<span class="fc" id="L51">            faltantes.add(&quot;Fecha de ingreso original&quot;);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        } else if (ingreso.isAfter(LocalDate.now(clock))) {</span>
+<span class="fc" id="L53">            faltantes.add(&quot;Fecha de ingreso válida (no futura)&quot;);</span>
+        } else {
+<span class="fc" id="L55">            Period periodo = Period.between(ingreso, LocalDate.now(clock));</span>
+<span class="fc" id="L56">            antiguedad = periodo.getYears() + &quot; años y &quot; + periodo.getMonths() + &quot; meses&quot;;</span>
+        }
+<span class="fc" id="L58">        return new Ficha(trabajador, antiguedad, List.copyOf(faltantes));</span>
+    }
+
+<span class="fc bfc" id="L61" title="All 4 branches covered.">    private boolean vacio(String texto) { return texto == null || texto.isBlank(); }</span>
+
+<span class="fc" id="L63">    public record Ficha(Trabajador trabajador, String antiguedad, List&lt;String&gt; faltantes) { }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

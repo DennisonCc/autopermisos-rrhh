@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Permiso.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.domain</a> &gt; <span class="el_source">Permiso.java</span></div><h1>Permiso.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.domain;
+
+import java.time.Instant;
+import java.time.LocalDate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
+@Entity
+@Table(name = &quot;permisos&quot;)
+<span class="fc" id="L19">public class Permiso {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = &quot;trabajador_id_externo&quot;, nullable = false, length = 50)
+    private String trabajadorIdExterno;
+
+    @Column(name = &quot;nombre_trabajador&quot;, nullable = false, length = 150)
+    private String nombreTrabajador;
+
+    @Column(name = &quot;empresa_actual_codigo&quot;, nullable = false, length = 20)
+    private String empresaActualCodigo;
+
+    @Column(name = &quot;area_actual_codigo&quot;, nullable = false, length = 20)
+    private String areaActualCodigo;
+
+    @Column(name = &quot;fecha_ingreso&quot;, nullable = false)
+    private LocalDate fechaIngreso;
+
+    @Column(name = &quot;area_procedencia_codigo&quot;, length = 20)
+    private String areaProcedenciaCodigo;
+
+<span class="fc" id="L43">    @Enumerated(EnumType.STRING)</span>
+    @Column(name = &quot;estado&quot;, nullable = false, length = 20)
+    private EstadoPermiso estado = EstadoPermiso.BORRADOR;
+
+    @Column(name = &quot;fecha_creacion&quot;, nullable = false, updatable = false)
+    private Instant fechaCreacion;
+
+    @Column(name = &quot;fecha_hora_emision&quot;)
+    private Instant fechaHoraEmision;
+
+    @Version
+    @Column(name = &quot;version&quot;, nullable = false)
+    private Long version;
+
+    @PrePersist
+    void prePersist() {
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (fechaCreacion == null) {</span>
+<span class="fc" id="L60">            fechaCreacion = Instant.now();</span>
+        }
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (estado == null) {</span>
+<span class="nc" id="L63">            estado = EstadoPermiso.BORRADOR;</span>
+        }
+<span class="fc" id="L65">    }</span>
+
+    public boolean esEditable() {
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        return estado == EstadoPermiso.BORRADOR;</span>
+    }
+
+    public boolean esCancelable() {
+<span class="fc bfc" id="L72" title="All 4 branches covered.">        return estado == EstadoPermiso.BORRADOR || estado == EstadoPermiso.EN_REVISION;</span>
+    }
+
+    public Long getId() {
+<span class="fc" id="L76">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L80">        this.id = id;</span>
+<span class="fc" id="L81">    }</span>
+
+    public String getTrabajadorIdExterno() {
+<span class="fc" id="L84">        return trabajadorIdExterno;</span>
+    }
+
+    public void setTrabajadorIdExterno(String trabajadorIdExterno) {
+<span class="fc" id="L88">        this.trabajadorIdExterno = trabajadorIdExterno;</span>
+<span class="fc" id="L89">    }</span>
+
+    public String getNombreTrabajador() {
+<span class="fc" id="L92">        return nombreTrabajador;</span>
+    }
+
+    public void setNombreTrabajador(String nombreTrabajador) {
+<span class="fc" id="L96">        this.nombreTrabajador = nombreTrabajador;</span>
+<span class="fc" id="L97">    }</span>
+
+    public String getEmpresaActualCodigo() {
+<span class="fc" id="L100">        return empresaActualCodigo;</span>
+    }
+
+    public void setEmpresaActualCodigo(String empresaActualCodigo) {
+<span class="fc" id="L104">        this.empresaActualCodigo = empresaActualCodigo;</span>
+<span class="fc" id="L105">    }</span>
+
+    public String getAreaActualCodigo() {
+<span class="fc" id="L108">        return areaActualCodigo;</span>
+    }
+
+    public void setAreaActualCodigo(String areaActualCodigo) {
+<span class="fc" id="L112">        this.areaActualCodigo = areaActualCodigo;</span>
+<span class="fc" id="L113">    }</span>
+
+    public LocalDate getFechaIngreso() {
+<span class="fc" id="L116">        return fechaIngreso;</span>
+    }
+
+    public void setFechaIngreso(LocalDate fechaIngreso) {
+<span class="fc" id="L120">        this.fechaIngreso = fechaIngreso;</span>
+<span class="fc" id="L121">    }</span>
+
+    public String getAreaProcedenciaCodigo() {
+<span class="fc" id="L124">        return areaProcedenciaCodigo;</span>
+    }
+
+    public void setAreaProcedenciaCodigo(String areaProcedenciaCodigo) {
+<span class="fc" id="L128">        this.areaProcedenciaCodigo = areaProcedenciaCodigo;</span>
+<span class="fc" id="L129">    }</span>
+
+    public EstadoPermiso getEstado() {
+<span class="fc" id="L132">        return estado;</span>
+    }
+
+    public void setEstado(EstadoPermiso estado) {
+<span class="fc" id="L136">        this.estado = estado;</span>
+<span class="fc" id="L137">    }</span>
+
+    public Instant getFechaCreacion() {
+<span class="fc" id="L140">        return fechaCreacion;</span>
+    }
+
+    public Instant getFechaHoraEmision() {
+<span class="fc" id="L144">        return fechaHoraEmision;</span>
+    }
+
+    public void setFechaHoraEmision(Instant fechaHoraEmision) {
+<span class="nc" id="L148">        this.fechaHoraEmision = fechaHoraEmision;</span>
+<span class="nc" id="L149">    }</span>
+
+    public Long getVersion() {
+<span class="fc" id="L152">        return version;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

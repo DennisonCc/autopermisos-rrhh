@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Autopermisos RRHH'">Autopermisos RRHH</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="header">
+    <a class="brand" th:href="@{/inicio}"><span class="brand-icon">A</span> Autopermisos <span class="muted">/ RRHH</span></a>
+    <nav class="main-nav" aria-label="Navegación principal"><a th:href="@{/inicio}">Inicio</a><a th:href="@{/trabajadores}">Trabajadores</a><a th:href="@{/permisos}">Permisos</a></nav>
+    <div class="account"><span th:text="${usuarioActual}">Analista</span>
+        <form th:action="@{/logout}" method="post"><button class="button secondary small" type="submit">Cerrar sesión</button></form>
+    </div>
+</header>
+<footer th:fragment="footer">Autopermisos RRHH <span>Gestión de información laboral y permisos</span></footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DevDataInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.config</a> &gt; <span class="el_source">DevDataInitializer.java</span></div><h1>DevDataInitializer.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.config;
+
+import java.time.LocalDate;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
+import com.autopermisos.rrhh.domain.EstadoPermiso;
+import com.autopermisos.rrhh.domain.Permiso;
+import com.autopermisos.rrhh.repository.PermisoRepository;
+
+@Configuration
+@Profile({&quot;dev&quot;, &quot;local&quot;})
+<span class="nc" id="L16">public class DevDataInitializer {</span>
+
+    @Bean
+    CommandLineRunner cargarDatosDeEjemplo(PermisoRepository permisoRepository) {
+<span class="nc" id="L20">        return args -&gt; {</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">            if (permisoRepository.count() &gt; 0) {</span>
+<span class="nc" id="L22">                return;</span>
+            }
+
+<span class="nc" id="L25">            permisoRepository.save(crearPermiso(</span>
+                    &quot;T-00123&quot;,
+                    &quot;Ana María Pérez&quot;,
+                    &quot;EMP-02&quot;,
+                    &quot;AREA-OPE&quot;,
+<span class="nc" id="L30">                    LocalDate.of(2019, 3, 15),</span>
+                    &quot;AREA-ADM&quot;,
+                    EstadoPermiso.BORRADOR));
+
+<span class="nc" id="L34">            permisoRepository.save(crearPermiso(</span>
+                    &quot;T-00456&quot;,
+                    &quot;Luis Gómez&quot;,
+                    &quot;EMP-01&quot;,
+                    &quot;AREA-ADM&quot;,
+<span class="nc" id="L39">                    LocalDate.of(2021, 7, 1),</span>
+                    null,
+                    EstadoPermiso.CANCELADO));
+
+<span class="nc" id="L43">            permisoRepository.save(crearPermiso(</span>
+                    &quot;T-00789&quot;,
+                    &quot;María López&quot;,
+                    &quot;EMP-03&quot;,
+                    &quot;AREA-VEN&quot;,
+<span class="nc" id="L48">                    LocalDate.of(2018, 1, 10),</span>
+                    &quot;AREA-OPE&quot;,
+                    EstadoPermiso.BORRADOR));
+<span class="nc" id="L51">        };</span>
+    }
+
+    private Permiso crearPermiso(
+            String trabajadorIdExterno,
+            String nombreTrabajador,
+            String empresaActualCodigo,
+            String areaActualCodigo,
+            LocalDate fechaIngreso,
+            String areaProcedenciaCodigo,
+            EstadoPermiso estado) {
+
+<span class="nc" id="L63">        Permiso permiso = new Permiso();</span>
+<span class="nc" id="L64">        permiso.setTrabajadorIdExterno(trabajadorIdExterno);</span>
+<span class="nc" id="L65">        permiso.setNombreTrabajador(nombreTrabajador);</span>
+<span class="nc" id="L66">        permiso.setEmpresaActualCodigo(empresaActualCodigo);</span>
+<span class="nc" id="L67">        permiso.setAreaActualCodigo(areaActualCodigo);</span>
+<span class="nc" id="L68">        permiso.setFechaIngreso(fechaIngreso);</span>
+<span class="nc" id="L69">        permiso.setAreaProcedenciaCodigo(areaProcedenciaCodigo);</span>
+<span class="nc" id="L70">        permiso.setEstado(estado);</span>
+<span class="nc" id="L71">        return permiso;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

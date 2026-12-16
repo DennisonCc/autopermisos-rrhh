@@ -37,19 +37,26 @@ com.autopermisos.rrhh
 
 - **Controller:** expone `/api/v1/permisos`, valida el cuerpo con Bean Validation y responde los códigos HTTP.
 - **Service:** aplica las reglas de estado y la normalización de textos; es transaccional.
-- **Repository:** acceso a datos mediante Spring Data JPA.
+- **Repository:** acceso a datos mediante Spring Data JPA. La consulta derivada `findByEstado(EstadoPermiso, Sort)` permite filtrar el listado por estado, conservando el orden por id.
 - **DTO:** separa el contrato HTTP de la entidad; el estado no se recibe desde el cliente.
-- **Exception:** convierte errores de validación, recursos inexistentes y conflictos en respuestas JSON uniformes.
+- **Exception:** convierte errores de validación, parámetros inválidos, recursos inexistentes y conflictos en respuestas `ProblemDetail` con tipo `application/problem+json`.
+
+### Contrato HTTP
+
+- `POST /api/v1/permisos` devuelve `201 Created` y el encabezado `Location` con la ruta del recurso creado.
+- `GET /api/v1/permisos?estado=BORRADOR` utiliza el filtro opcional; sin parámetro lista todos los permisos.
+- Los DTO de entrada incluyen ejemplos de datos válidos para ejecutar las operaciones desde Swagger UI.
 
 ### Respuestas de error
 
 ```json
 {
-  "timestamp": "2026-12-01T22:30:00Z",
+  "type": "about:blank",
+  "title": "Bad Request",
   "status": 400,
-  "error": "Bad Request",
-  "message": "La solicitud contiene datos inválidos",
-  "path": "/api/v1/permisos",
+  "detail": "La solicitud contiene datos inválidos",
+  "instance": "/api/v1/permisos",
+  "timestamp": "2026-12-15T05:00:00Z",
   "detalles": {
     "nombreTrabajador": "El nombre del trabajador es obligatorio"
   }

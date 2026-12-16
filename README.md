@@ -1,156 +1,96 @@
 # Autopermisos RRHH
 
-Sistema para la gestión y automatización de autopermisos del área de Recursos Humanos.
+Aplicación de Recursos Humanos para consultar trabajadores y administrar borradores de permisos laborales.
 
-## Stack
+## Ejecutar con PostgreSQL
 
-- Java 21
-- Spring Boot 3.4.5
-- Maven Wrapper 3.9.9
-- PostgreSQL 16 + Flyway
-- H2 para desarrollo y pruebas
-- springdoc OpenAPI / Swagger UI
-- Docker / Docker Compose
+Requisitos: Java 21, Git y Docker Desktop en ejecución. El proyecto incluye Maven Wrapper.
 
-## Requisitos
-
-- JDK 21 o superior.
-- Git.
-- Docker y Docker Compose (solo para PostgreSQL/preproducción).
-- No es necesario instalar Maven: el repositorio incluye `./mvnw`.
-
-## Inicio rápido
-
-```bash
-git clone https://github.com/DennisonCc/autopermisos-rrhh.git
-cd autopermisos-rrhh
-./mvnw clean verify
-./mvnw spring-boot:run
+```powershell
+.\scripts\iniciar-local.ps1
 ```
 
-En el perfil `dev` la aplicación usa H2 en memoria y no requiere PostgreSQL.
+El script crea `.env` local si no existe, inicia PostgreSQL 16 en el puerto 5433 y ejecuta la aplicación con el perfil `local`. Abre http://localhost:8080. Para usar otro puerto:
 
-- Aplicación: <http://localhost:8080>
-- Swagger UI: <http://localhost:8080/swagger-ui.html>
-- Consola H2: <http://localhost:8080/h2-console>
-- Health: <http://localhost:8080/actuator/health>
+```powershell
+.\scripts\iniciar-local.ps1 -Puerto 8082
+```
 
-Para la consola H2 use la URL JDBC `jdbc:h2:mem:autopermisos`, usuario `sa` y contraseña vacía.
+Acceso inicial: usuario `analista`, contraseña `DemoRRHH2026!`. Las credenciales se configuran en `.env` mediante `RRHH_USER` y `RRHH_PASSWORD`. El usuario se aprovisiona la primera vez y su contraseña se almacena como BCrypt en la tabla `usuarios`. Cambiar las variables después no sobrescribe un usuario existente.
+
+Los trabajadores, usuarios y permisos se guardan en PostgreSQL. Flyway aplica las migraciones y Hibernate valida el esquema. Los registros iniciales de trabajadores y permisos se cargan solamente cuando sus tablas están vacías; reiniciar la aplicación no los elimina ni duplica.
+
+Para detener PostgreSQL conservando la información:
+
+```powershell
+docker compose -p autopermisos-local -f compose.local.yml stop
+```
+
+## Funciones
+
+- Inicio de sesión, cierre de sesión y acceso por roles de RRHH.
+- Inicio con indicadores de trabajadores, empresas, fichas incompletas y borradores.
+- Búsqueda por nombre, identificación o código y ficha laboral con antigüedad desde el ingreso original.
+- Alertas por datos incompletos, búsquedas sin resultados y fallos de la fuente de trabajadores.
+- Listado y filtro de permisos por estado, creación de borradores, edición y cancelación con confirmación.
+- Validación de formularios y respuestas API `ProblemDetail`.
+- Swagger autenticado con CSRF: http://localhost:8080/swagger-ui.html.
+
+La asignación de los tres formatos, la emisión y la generación de PDF corresponden a la siguiente etapa. Un borrador no constituye un permiso emitido.
+
+## Pruebas y cobertura
+
+```powershell
+.\mvnw.cmd clean verify
+.\mvnw.cmd -Prendimiento test
+.\scripts\probar-postgres.ps1
+.\scripts\probar-rendimiento-postgres.ps1
+```
+
+El primer comando ejecuta las pruebas unitarias, de integración, funcionales y de seguridad con H2 aislado. JaCoCo genera `target/site/jacoco/index.html`; Surefire guarda resultados en `target/surefire-reports`.
+
+El perfil `rendimiento` ejecuta únicamente la carga de cinco usuarios autenticados, 100 búsquedas y 500 trabajadores. Los resultados quedan en `target/rendimiento/resultado.json`. El script PostgreSQL utiliza la base independiente `autopermisos_test` y no limpia la base de la aplicación.
+
+Consultar [plan y ejecución de pruebas](docs/05-pruebas/plan-y-resultados.md) y [resultados registrados](docs/05-pruebas/resultados-ejecucion.md).
+
+El modelo implementado y las bases independientes se describen en [base de datos](docs/03-diseno/base-de-datos.md). Las capturas y la comprobación de persistencia están en [revisión del navegador](docs/05-pruebas/revision-navegador.md).
 
 ## Perfiles
 
-| Perfil | Base de datos | Esquema | Uso |
-|---|---|---|---|
-| `dev` | H2 en memoria | Hibernate `create-drop` | Desarrollo local |
-| `test` | H2 en memoria | Hibernate `create-drop` | Pruebas automatizadas |
-| `prod` | PostgreSQL 16 | Flyway + Hibernate `validate` | Preproducción y producción |
-
-El perfil por defecto es `dev`. Para ejecutar otro perfil:
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
-```
-
-## Variables de entorno
-
-| Variable | Perfil | Descripción |
+| Perfil | Base y esquema | Uso |
 |---|---|---|
-| `SPRING_PROFILES_ACTIVE` | todos | Perfil activo (`dev`, `test`, `prod`) |
-| `SERVER_PORT` | todos | Puerto HTTP, por defecto `8080` |
-| `DB_URL` | `prod` | URL JDBC de PostgreSQL |
-| `DB_USER` | `prod` | Usuario de PostgreSQL |
-| `DB_PASSWORD` | `prod` | Contraseña de PostgreSQL |
-| `TZ` | `prod` | Zona horaria del contenedor |
+| local | PostgreSQL persistente, Flyway y validate | Uso local habitual |
+| dev | H2 en memoria, create-drop | Desarrollo sin Docker |
+| test | H2 aislado, create-drop | Pruebas automáticas |
+| prod | PostgreSQL, Flyway y validate | Despliegue |
 
-Las credenciales reales no se versionan. Se inyectan por variables de entorno o por el gestor de secretos del despliegue.
+El perfil predeterminado es `local`, con PostgreSQL persistente. La aplicación lee `.env` local si existe. Usa `scripts/iniciar-local.ps1` para preparar la base y arrancar. Para desarrollar con H2, selecciona explícitamente `dev` con `-Dspring-boot.run.profiles=dev`. La consola H2 existe solo en `dev`, requiere sesión de RRHH y usa `jdbc:h2:mem:autopermisos`, usuario `sa` y contraseña vacía. No se habilita en `local` ni `prod`.
 
-## Ejecución con Docker
+Variables: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `RRHH_USER`, `RRHH_PASSWORD`, `SERVER_PORT` y `SPRING_PROFILES_ACTIVE`. `.env` no se versiona. Hay una plantilla `.env.example` sin secretos.
 
-```bash
-docker compose up --build
-```
+## API del taller
 
-Esto levanta PostgreSQL y la aplicación con el perfil `prod`. Flyway crea el esquema al iniciar.
-
-## Pruebas
-
-```bash
-./mvnw clean verify
-```
-
-Las pruebas usan el perfil `test` y H2 en memoria; no necesitan PostgreSQL ni Docker.
-
-## Endpoints
-
-| Método | Ruta | Descripción |
+| Método | Ruta | Resultado |
 |---|---|---|
-| GET | `/api/v1/health` | Estado del servicio |
-| GET | `/api/v1/permisos` | Lista los permisos registrados |
-| GET | `/api/v1/permisos/{id}` | Consulta un permiso |
-| POST | `/api/v1/permisos` | Crea un permiso en estado `BORRADOR` |
-| PUT | `/api/v1/permisos/{id}` | Actualiza un permiso en estado `BORRADOR` |
-| PATCH | `/api/v1/permisos/{id}/cancelar` | Cancela un permiso no emitido |
-| GET | `/actuator/health` | Health check de Spring |
-| GET | `/swagger-ui.html` | Documentación interactiva de la API |
+| GET | /api/v1/permisos | Listado ordenado; filtro opcional `?estado=BORRADOR` |
+| GET | /api/v1/permisos/{id} | Consulta o 404 |
+| POST | /api/v1/permisos | 201, BORRADOR y Location |
+| PUT | /api/v1/permisos/{id} | Actualiza BORRADOR; otros estados, 409 |
+| PATCH | /api/v1/permisos/{id}/cancelar | Cancela BORRADOR o EN_REVISION |
 
-Ejemplo de creación:
+La API exige sesión y un token CSRF para escribir. Swagger lo envía mediante la cookie `XSRF-TOKEN` y el encabezado `X-XSRF-TOKEN`. Los formularios mantienen su token enmascarado. Los errores tienen tipo `application/problem+json`, con `status`, `title`, `detail` e `instance`; la validación añade `detalles` por campo. El POST devuelve la ruta consultable del recurso en `Location`.
 
-```bash
-curl -X POST http://localhost:8080/api/v1/permisos \
-  -H "Content-Type: application/json" \
-  -d '{
-    "trabajadorIdExterno": "T-00123",
-    "nombreTrabajador": "Ana María Pérez",
-    "empresaActualCodigo": "EMP-02",
-    "areaActualCodigo": "AREA-OPE",
-    "fechaIngreso": "2019-03-15",
-    "areaProcedenciaCodigo": "AREA-ADM"
-  }'
-```
+## Equipo
 
-### Reglas de negocio
+- Dennison Chalacan: entornos e integración.
+- Jeffrey Manobanda: construcción, Maven y datos.
+- Fernando Tipan: API y manejo de errores.
 
-- Todo permiso nuevo se crea en estado `BORRADOR`.
-- Solo se puede modificar un permiso en `BORRADOR`; otro estado responde `409 Conflict`.
-- Un permiso `EMITIDO` es inmutable y no se puede cancelar.
-- La cancelación solo se permite desde `BORRADOR` o `EN_REVISION`.
-- Las validaciones de entrada responden `400 Bad Request`; un identificador inexistente responde `404 Not Found`.
+## Documentación y entregas
 
-El perfil `dev` carga tres permisos de ejemplo para probar la API sin PostgreSQL.
+- [Guion de la primera versión](docs/entrega/primera-version-funcional.md).
+- [Revisión del taller](docs/entrega/verificacion-taller-avance1.md).
+- [Informe del taller CRUD](docs/entrega/T3_Avance1_Grupo6_AutopermisosRRHH.pdf).
+- [Decisiones](docs/proceso/DECISIONES.md) y [entornos](docs/proceso/ENTORNOS.md).
 
-## Estructura del repositorio
-
-```text
-autopermisos-rrhh/
-├── .github/            # CI/CD, plantillas de issues, CODEOWNERS
-├── docs/               # Documentación por fases del proyecto
-├── src/
-│   ├── main/           # Código de producción
-│   └── test/           # Pruebas automatizadas
-├── scripts/db/         # Scripts auxiliares de base de datos
-├── docker-compose.yml
-├── Dockerfile
-├── mvnw / mvnw.cmd
-└── pom.xml
-```
-
-## Documentación
-
-La documentación del proyecto se organiza en `docs/`:
-
-1. [Planificación](docs/01-planificacion/)
-2. [Requisitos](docs/02-requisitos/)
-3. [Diseño](docs/03-diseno/)
-4. [Construcción](docs/04-construccion/)
-5. [Pruebas](docs/05-pruebas/)
-6. [Despliegue](docs/06-despliegue/)
-7. [Mantenimiento](docs/07-mantenimiento/)
-8. [Proceso del equipo](docs/proceso/)
-
-## Contribución
-
-Revisa [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar cambios. La rama `main` se integra únicamente mediante Pull Request revisado.
-
-## Licencia
-
-Este proyecto se distribuye bajo la licencia MIT. Consulta [LICENSE](LICENSE).
+El informe del taller y sus capturas corresponden a su ejecución original; esta rama integra aquellos ajustes con la interfaz y la seguridad. Las nuevas pruebas se documentan por separado con sus resultados actuales. Para la entrega en GitHub deben revisarse e integrarse los cambios mediante PR, conforme a CONTRIBUTING.md.

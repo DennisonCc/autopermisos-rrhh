@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PermisoRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">autopermisos-rrhh</a> &gt; <a href="index.source.html" class="el_package">com.autopermisos.rrhh.dto</a> &gt; <span class="el_source">PermisoRequest.java</span></div><h1>PermisoRequest.java</h1><pre class="source lang-java linenums">package com.autopermisos.rrhh.dto;
+
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
+
+<span class="fc" id="L12">public record PermisoRequest(</span>
+        @NotBlank(message = &quot;El identificador del trabajador es obligatorio&quot;)
+        @Size(max = 50, message = &quot;El identificador del trabajador no puede superar 50 caracteres&quot;)
+        @Schema(example = &quot;T-00888&quot;)
+        String trabajadorIdExterno,
+
+        @NotBlank(message = &quot;El nombre del trabajador es obligatorio&quot;)
+        @Size(max = 150, message = &quot;El nombre del trabajador no puede superar 150 caracteres&quot;)
+        @Schema(example = &quot;Elena Torres&quot;)
+        String nombreTrabajador,
+
+        @NotBlank(message = &quot;La empresa actual es obligatoria&quot;)
+        @Size(max = 20, message = &quot;La empresa actual no puede superar 20 caracteres&quot;)
+        @Schema(example = &quot;EMP-02&quot;)
+        String empresaActualCodigo,
+
+        @NotBlank(message = &quot;El área actual es obligatoria&quot;)
+        @Size(max = 20, message = &quot;El área actual no puede superar 20 caracteres&quot;)
+        @Schema(example = &quot;AREA-OPE&quot;)
+        String areaActualCodigo,
+
+        @NotNull(message = &quot;La fecha de ingreso es obligatoria&quot;)
+        @PastOrPresent(message = &quot;La fecha de ingreso no puede ser futura&quot;)
+        @Schema(example = &quot;2020-05-20&quot;)
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaIngreso,
+
+        @Size(max = 20, message = &quot;El área de procedencia no puede superar 20 caracteres&quot;)
+        @Schema(example = &quot;AREA-ADM&quot;)
+        String areaProcedenciaCodigo) {
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
